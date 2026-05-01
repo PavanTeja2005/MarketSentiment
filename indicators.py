@@ -36,16 +36,13 @@ def compute_range_extension(day_df: pd.DataFrame) -> pd.Series:
     fh = first["high"].max()
     fl = first["low"].min()
 
-    rh = rest["high"].max()
-    rl = rest["low"].min()
+    upcount = (rest["close"] > fh).sum()
+    downcount = (rest["close"] < fl).sum()
 
-    a = np.sign(rh - fh)
-    b = np.sign(rl - fl)
+    up_extension = upcount/(rest.shape[0])
+    down_extension = downcount/(rest.shape[0])
 
-    direction = np.sign(a + b)
-    strength = abs(rh - fh) + abs(rl - fl)
-
-    return pd.Series({"range_ext_dir": direction, "range_ext_strength": strength})
+    return pd.Series({"up_extension": up_extension, "down_extension": down_extension})
 
 
 def compute_wicks(df: pd.DataFrame) -> pd.DataFrame:
@@ -94,6 +91,6 @@ def compute_extremes(data: pd.DataFrame) -> pd.DataFrame:
     )
 
     extreme = extreme_5.join(extreme_15)
-    extreme["sell_score"] = 0.6 * extreme["sell_5"] + 0.4 * extreme["sell_15"]
-    extreme["buy_score"] = 0.6 * extreme["buy_5"] + 0.4 * extreme["buy_15"]
+    extreme["sell_score"] = extreme["sell_15"] # 0.6 * extreme["sell_5"] + 0.4 * extreme["sell_15"]
+    extreme["buy_score"] = extreme["buy_15"] # 0.6 * extreme["buy_5"] + 0.4 * extreme["buy_15"]
     return extreme.reset_index()
